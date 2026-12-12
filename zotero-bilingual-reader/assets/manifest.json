@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "自动中英大纲",
+  "version": "1.2.0",
+  "description": "打开论文时生成本地缓存的双语章节导航",
+  "applications": {
+    "zotero": {
+      "id": "local-bilingual-outline@reader.local",
+      "strict_min_version": "10.0",
+      "strict_max_version": "10.*",
+      "update_url": "https://local-bilingual-outline.invalid/updates.json"
+    }
+  },
+  "author": "Local Zotero tools"
+}

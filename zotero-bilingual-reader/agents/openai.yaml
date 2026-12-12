@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zotero 双语阅读"
+  short_description: "在桌面 Zotero 中配置右侧逐页译文和左侧可跳转的中英目录"
+  default_prompt: "用 $zotero-bilingual-reader 帮我配置 Zotero，左边看中英目录，中间看原文，右边自动显示中文译文。"
