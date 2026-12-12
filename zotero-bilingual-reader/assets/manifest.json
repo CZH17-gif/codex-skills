@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "自动中英大纲",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "打开论文时生成本地缓存的双语章节导航",
   "applications": {
     "zotero": {

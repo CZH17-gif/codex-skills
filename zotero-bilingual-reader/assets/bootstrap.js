@@ -11,7 +11,8 @@ const onlineHeadings = __ONLINE_HEADINGS__;
 let workspace;
 
 async function prepareWorkspace() {
-  const dir = PathUtils.join(Zotero.DataDirectory.dir, "tools", "bilingual-outline-v2");
+  // Rebuild earlier outlines with the revised first-page heading detector.
+  const dir = PathUtils.join(Zotero.DataDirectory.dir, "tools", "bilingual-outline-v3");
   await IOUtils.makeDirectory(dir, {ignoreExisting: true});
   const worker = PathUtils.join(dir, "outline.py");
   await IOUtils.writeUTF8(worker, workerSource, {tmpPath: worker + ".tmp"});

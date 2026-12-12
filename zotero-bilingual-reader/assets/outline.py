@@ -14,6 +14,10 @@ import requests
 COMMON = dict(zip("abstract|introduction|related work|background|problem statement|method|methods|methodology|experiments|results|discussion|conclusion|conclusions|conclusion and discussion|references|acknowledgments|acknowledgements|limitations|appendix|motivation|implementation details|evaluation metrics".split("|"), "摘要|引言|相关工作|背景|问题定义|方法|方法|研究方法|实验|结果|讨论|结论|结论|结论与讨论|参考文献|致谢|致谢|局限性|附录|研究动机|实现细节|评估指标".split("|")))
 TOKEN = r'(?:[IVXLCDM]{1,6}\.|[A-Z]\.|\d{1,2}(?:\.\d{1,2}){0,4}\.?)'
 MARK = re.compile(r'^(' + TOKEN + r')\s+(.+)')
+BODY_START = re.compile(
+    rf'^(?:{TOKEN}\s+)?(?:abstract|introduction|摘要|引言)(?:$|\s*[:—–])',
+    re.IGNORECASE,
+)
 CJK = re.compile(r'[\u3400-\u9fff]')
 
 def clean(text):
@@ -30,7 +34,14 @@ def page_lines(page):
             dominant = max(spans, key=lambda s: len(s['text']))
             size = round(dominant['size'], 1)
             census[size] += len(text)
-            lines.append((text, line['bbox'], size, dominant['font']))
+            # Affiliation markers may share the text baseline but use a
+            # distinctly smaller font than the name they introduce.
+            small_number = (
+                len(spans) > 1
+                and re.fullmatch(r'\d{1,2}', clean(spans[0]['text'])) is not None
+                and spans[0]['size'] <= spans[1]['size'] * 0.8
+            )
+            lines.append((text, line['bbox'], size, dominant['font'], small_number))
     return lines, census.most_common(1)[0][0] if census else 10
 
 def detect(doc):
@@ -39,12 +50,20 @@ def detect(doc):
     major_count = 0
     for page in doc:
         lines, body = page_lines(page)
+        body_start = None
+        if page.number == 0:
+            body_start = min(
+                (box[1] for text, box, *_ in lines if BODY_START.match(text)),
+                default=None,
+            )
         i = 0
         while i < len(lines):
-            text, box, size, font = lines[i]
+            text, box, size, font, small_number = lines[i]
             i += 1
+            if small_number and body_start is not None and box[1] < body_start:
+                continue
             if re.fullmatch(TOKEN, text) and i < len(lines):
-                nxt, nb, ns, nf = lines[i]
+                nxt, nb, ns, nf, _ = lines[i]
                 if abs(box[1]-nb[1]) < max(size,ns)*0.6 and 0 <= nb[0]-box[2] < 70:
                     text += ' '+nxt
                     size,font=ns,nf
@@ -69,7 +88,7 @@ def detect(doc):
             if not obvious and not m and page.number==0: continue
             if m and (title[0].isdigit() or title[0] in '=+-([{'): continue
             if i<len(lines) and m:
-                nxt,nb,ns,nf=lines[i]
+                nxt,nb,ns,nf,_=lines[i]
                 if ns==size and nf==font and 0<nb[1]-box[1]<size*1.65 and abs(nb[0]-lines[i-1][1][0])<12 and not MARK.match(nxt) and not re.fullmatch(TOKEN,nxt) and len(nxt)<70:
                     text = text.rstrip('-')+('' if text.endswith('-') else ' ')+nxt
                     i+=1
