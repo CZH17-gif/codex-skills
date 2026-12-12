@@ -1,0 +1,32 @@
+# Codex Skills / Codex 技能
+
+一组可按需安装的 Codex 技能。
+
+A collection of Codex skills you can install individually.
+
+| Skill / 技能 | 中文 | English |
+| --- | --- | --- |
+| [android-emulator-ubuntu](android-emulator-ubuntu/SKILL.md) | 在 Ubuntu 上安装和排查 Google 安卓模拟器，并验证应用能否运行。 | Set up and troubleshoot the Google Android Emulator on Ubuntu and verify that an app runs. |
+| [cnki-ieee-search](cnki-ieee-search/SKILL.md) | 检索知网和 IEEE Xplore，并通过已授权的访问渠道取得可用全文。 | Search CNKI and IEEE Xplore and retrieve full text through authorized access. |
+| [codex-network-repair](codex-network-repair/SKILL.md) | 排查 Codex 或 ChatGPT 只在 VPN 或代理开启时可用的问题，并验证直连与代理切换。 | Diagnose why Codex or ChatGPT depends on a VPN or proxy and verify both connection paths. |
+| [osarm-debug-sync](osarm-debug-sync/SKILL.md) | 排查 OSArm 原生构建、设备部署和定位日志，并按顺序同步 Git 子模块。 | Troubleshoot OSArm builds, device deployment and localization logs, and synchronize Git submodules in order. |
+
+## 安装与调用 / Install and invoke
+
+克隆仓库，将需要的技能目录复制到 Codex 的个人技能目录。下面以网络排查技能为例。
+
+Clone the repository and copy the desired skill into your personal Codex skills directory. This example installs the network troubleshooting skill.
+
+```bash
+git clone https://github.com/CZH17-gif/codex-skills.git
+mkdir -p ~/.agents/skills
+cp -R codex-skills/codex-network-repair ~/.agents/skills/
+```
+
+在 Codex 中输入「用 `$codex-network-repair` 检查为什么我关掉 Clash 后连不上」。
+
+In Codex, enter “Use `$codex-network-repair` to check why I lose access after closing Clash.”
+
+## 许可 / License
+
+[MIT License](LICENSE)

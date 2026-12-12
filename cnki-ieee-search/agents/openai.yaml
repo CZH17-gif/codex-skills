@@ -1,0 +1,4 @@
+interface:
+  display_name: "知网与 IEEE 论文检索"
+  short_description: "在日常 Edge 检索知网和 IEEE 并交付可打开的论文 PDF"
+  default_prompt: "用 $cnki-ieee-search 检索这个主题的论文，并下载可访问的全文 PDF。"

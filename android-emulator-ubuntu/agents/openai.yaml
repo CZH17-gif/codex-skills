@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ubuntu 安卓模拟器"
+  short_description: "在 Ubuntu 上安装、启动和排查 Google 安卓模拟器"
+  default_prompt: "使用 $android-emulator-ubuntu 在这台 Ubuntu 电脑上安装并验证 Google 安卓模拟器。"
