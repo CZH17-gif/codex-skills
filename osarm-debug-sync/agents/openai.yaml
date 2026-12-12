@@ -1,4 +1,0 @@
-interface:
-  display_name: "OSArm 调试与代码同步"
-  short_description: "OSArm 真机调试、原生日志分析、编译部署及多仓 Git 推拉"
-  default_prompt: "使用 $osarm-debug-sync 协助我处理 OSArm 调试或代码推拉，先检查当前状态，再按我本轮目标执行。"
