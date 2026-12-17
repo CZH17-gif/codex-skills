@@ -1,0 +1,4 @@
+interface:
+  display_name: "论文架构图与方法图"
+  short_description: "用浅色分区、黑色短标签和可追踪的数据示例绘制可编辑论文图"
+  default_prompt: "用 $czh-figure 把我的方法画成可编辑的论文架构图，沿用雷达分选图的配色，用图形展示关键步骤。"
