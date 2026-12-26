@@ -1,46 +1,66 @@
-# 定制开源端的维护与回退
+# 开源端原生双屏维护
 
-仅适用于已经部署该版本的 Ubuntu X11 主机。公开 Skill 提供检查和复验流程，未包含主机私有补丁、可执行文件或安装器。仅安装 Skill 不会改变 UU 功能。
+本例为 Ubuntu X11 上的定制主机。公开 Skill 只含诊断方法和脚本。补丁、二进制和回退材料保留在目标主机。
 
-## 识别和定位
+## 切回失败的识别
 
-- 原版曾出现切回时标签改变、视频不变。定制版向客户端提供一条固定尺寸的视频流，切屏按钮请求服务更换实际采集区域。观察当前屏独有标记，不能仅凭按钮文字确认。若有两个常规标签，先核对版本、布局及按钮安装。
-- 等宽双屏采用较大高度。实测 1920×1080 与 1920×1200 共用 1920×1200 画布，短屏上下各补 60 像素，输入映射扣除黑边并加上 X11 屏幕原点。布局改变后复测两屏边缘附近的无害控件。未满足条件时可能退回上游多屏路径。
-- 输入补丁在已解锁的 X11 桌面收到多字符提交且粘贴通道可用时尝试整段粘贴。普通应用用 Ctrl+V，识别到终端时用 Ctrl+Shift+V。单字符、锁屏或通道不可用走原有路径。客户端分段方式会影响选择。已发出粘贴后不要因未确认而自动重发。不要假定任意剪贴板格式都能恢复。
-- 记录测试框是否清空、每次独立操作及结果。可对齐粘贴事件数、服务处理的字符数和最终长度，不采集真实输入内容。服务报告已提供文本不保证目标应用收到相同文本。分别排查手机提交、主机注入和应用处理。
+旧主机在两个标签间复用同一条视频轨，视频包标记的来源固定为 0。在一次 Windows 会话中，切到第二屏收到了选屏请求，点回第一屏时没有观察到对应请求，标签变了而画面留在第二屏。单独改屏幕编号、镜像通知、重设分辨率均未稳定解决。客户端内部行为未作直接验证。
 
-## 核对本机留存材料
+新版本从含手机输入补丁的基线构建。满足以下条件时，两个原生标签分别绑定稳定的视频轨。
 
-在当前用户的 `~/.local/state/uuremote/host-backups/display-*` 中查找带 `accepted` 的备份。先运行 [check-custom-host.sh](../scripts/check-custom-host.sh)。匹配只说明与留存文件一致，不能替代来源审核。缺失或多份匹配时不要默认选最新目录。
+- Windows 控制端直接建立桌面连接，X11 启用多显示器，恰好两块活动屏，客户端提供至少两条能接收视频的媒体通道。
+- 主机为每块屏单独采集、编码，按实际来源填写视频包的采集编号。绝对鼠标事件按其屏幕编号、屏幕尺寸和 X11 原点定位。双路同时运行会增加编码和上传开销。
+- 手机端实测绝对指针事件可能省略屏幕编号，手机保持原有单路选屏，按所选屏同步画面和输入坐标。其他未满足条件的连接也沿用单轨路径。出现单标签先核对入口和版本，再查桌面连接与活动输出。仅有终端或工具连接时，退出自己开的测试终端后单独进入桌面。不要断开他人的连接。
+- [只读检查](../scripts/check-custom-host.sh)接受日志起始范围，例如 `bash scripts/check-custom-host.sh '10 minutes ago'`。近期双轨启动次数和观察到的指针屏幕编号数量可跨会话，零值不能判故障。两次切屏间不一定发生重编码。验收以原生标签、两屏各自的实时标记、点击位置与重连为准。
 
-| 留存文件 | 用途 |
-| --- | --- |
-| `before`、`before.sha256` | 原程序，已含手机输入补丁 |
-| `candidate`、`candidate.sha256` | 与运行程序和用户安装的 uuremote-server 比对 |
-| `button.py`、`uu-screen-switch.desktop` | 分别比对用户 bin 目录的 uu-screen-switch 和 applications 目录的启动器 |
-| `mobile.patch`、`display.patch` | 输入和切屏的本地变更，按此顺序应用 |
-| `stage.sh`、`README.md` | 先读本地说明并审核脚本，避免执行来历不明的文件 |
+## 手机输入
 
-## 需要重建时
+已解锁的 X11 桌面在粘贴通道就绪后，尝试将多字符提交整段粘贴。普通应用用 Ctrl+V，识别到终端时用 Ctrl+Shift+V。单字符、锁屏或通道不可用走原路径。不要假定所有剪贴板格式都能恢复，也不要因目标应用未确认而自动重发。
 
-仅在有相应授权、补丁齐全时使用隔离的干净源码树。此例基于 [uu-remote-linux 0.2.85](https://github.com/VallierDev/uu-remote-linux/tree/cea37f4b96895e60ee6c63b6df53dc2a78ddd6e5)。逐步执行，任一步失败即停止。其他提交先检查兼容性。以下 `backup` 指已核实的备份目录绝对路径。
+在空白测试框分别检验手机输入法剪贴板和手动输入。区分客户端分段、服务端处理、焦点和目标应用最终内容。只保留字符数、是否与样例逐字一致及事件计数。不能用服务端提供文本成功或模拟回放替代真机测试。
+
+### 手机独占测试时的交接
+
+已获准操作且远端使用 systemd 用户服务时，可在有有效图形环境变量的登录用户终端中从 Skill 目录执行下列命令。它只运行本次测试，输出为比较统计。保存单元名后退出本次 UU 终端，给手机交接桌面。仅在用户测完后回读。
+
+```bash
+name="uu-ime-check-$(date +%s)"
+systemd-run --user --collect --unit="$name" --setenv=DISPLAY="$DISPLAY" \
+  --setenv=XAUTHORITY="$XAUTHORITY" /usr/bin/python3 -u "$PWD/scripts/check-input.py"
+printf '%s\n' "$name"
+```
+
+重新连接后，用刚才记录的单元名设置 `name`。只查看样例统计并关闭本次创建的测试框。
+
+```bash
+journalctl --user -u "$name.service" --no-pager -o cat |
+  grep -E '^[12] (清空|[AB] 点中 [0-9]+|[AB] (完全一致|有差异|未输入|整段重复) +[0-9]+ / [0-9]+)$'
+systemctl --user is-active --quiet "$name.service" && systemctl --user stop "$name.service"
+```
+
+## 本机重建
+
+在登录用户的 `~/.local/state/uuremote/host-backups/native-*` 中找有 `accepted` 且与运行程序逐字节一致的唯一备份。旧 `display-*` 的单画布及按钮方案已经停用。不要默认选最新目录。先审核来源并校验 `candidate.sha256`、`before.sha256` 和 `sources.sha256`。缺失时停止替换。前两项分别对应当前候选程序与含输入补丁的旧原生程序，最后一项覆盖两个补丁和测试框。
+
+本例基于 [uu-remote-linux 0.2.85](https://github.com/VallierDev/uu-remote-linux/tree/cea37f4b96895e60ee6c63b6df53dc2a78ddd6e5)。仅在有授权、合适的工具链和隔离干净的源代码目录时重建。令 `backup` 指向已核实的备份目录。其他版本先检查兼容性。
 
 ```bash
 (
   set -eu
   test "$(git rev-parse HEAD)" = cea37f4b96895e60ee6c63b6df53dc2a78ddd6e5
   test -z "$(git status --porcelain)"
-  for patch in mobile display; do
+  for patch in mobile native; do
     git apply --check "${backup:?}/$patch.patch"
     git apply "$backup/$patch.patch"
   done
+  git diff --check
   xvfb-run -a dbus-run-session -- cargo test --release --locked --offline -- --test-threads=1
   cargo build --release --locked --features wayland,portal,engine-plugins --bin uuremote-server
 )
 ```
 
-上述测试使用默认功能，单独构建启用了额外功能。部署前保留现有文件及校验值、备用连接和独立定时回退。只在核实运行版本且允许中断时替换。重连后检查进程、两屏画面、输入位置和真机输入。保存各项结果，不把备份标记当成手机验收。
+默认功能测试和额外功能构建分开记录。隔离输入回放使用测试二进制和独立 Xvfb。不要替换未构建的可选插件。部署前核对正在运行的正确用户服务，保留独立恢复通道，准备有版本保护的定时回退。替换前核对旧按钮与启动器，匹配才移入备份。仅在允许中断时重启开源端的用户服务。
 
-## 手动回退
+## 回退
 
-重启用户服务会中断该入口的桌面和终端。先确认可以中断、另有恢复通道，且不会覆盖后续更新。在唯一匹配的已审核目录中检查 `sha256sum -c before.sha256 candidate.sha256`，并复核运行程序与安装文件均等于候选版。确定要回退时才在该目录执行 `bash ./stage.sh rollback manual`。本例脚本恢复原程序，仅移除与备份一致的按钮和启动器，然后重启用户服务。重新连接，核实运行程序、安装文件与原备份一致，检查备用入口和定时器状态。旧版可能恢复原来的切屏问题。
+回退会断开该入口的桌面与终端。先确认用户允许中断，审核匹配备份目录内的 `stage.sh` 和校验文件。复核运行程序和安装程序均等于候选版。只有确需回退时才在对应目录执行 `bash ./stage.sh rollback manual`。本例会恢复保留手机补丁的旧原生版，不会重新安装悬浮栏。旧版可能再现切回失败。重连后检查运行文件、实际画面、输入及定时器状态。
