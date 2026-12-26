@@ -1,4 +1,4 @@
 interface:
-  display_name: "UU 远程双屏切换"
-  short_description: "排查 UU 远程标签切换后仍显示原屏的问题，验证实际画面与重连结果"
-  default_prompt: "用 $uu-display-switch 修复 UU 远程切不回显示屏 1 的问题并验证双向切屏。"
+  display_name: "UU 远程双屏与手机输入"
+  short_description: "识别官方及开源入口，分别验证双向切屏、重连和手机输入法粘贴乱码"
+  default_prompt: "用 $uu-display-switch 核对 UU 远程入口，复查双向切屏和手机输入，分开报告通过、失败与未测项。"

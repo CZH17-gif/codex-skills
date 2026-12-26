@@ -11,7 +11,7 @@ A collection of Codex skills you can install individually.
 | [codex-network-repair](codex-network-repair/SKILL.md) | 排查 Codex 或 ChatGPT 只在 VPN 或代理开启时可用的问题，并验证直连与代理切换。 | Diagnose why Codex or ChatGPT depends on a VPN or proxy and verify both connection paths. |
 | [czh-figure](czh-figure/SKILL.md) | 用浅色分区和黑色短标签绘制可编辑的论文架构图，附[绘图提示词](czh-figure/references/prompt.md)和[中英文 PPT 样图](czh-figure/assets/style-reference.pptx)。 | Create editable research diagrams with pastel sections and short black labels. Includes a reusable prompt and a bilingual PowerPoint example. |
 | [expense-reimbursement](expense-reimbursement/SKILL.md) | 核对多页收据与外币金额，在浏览器填写并复查报销草稿，支持可选的 Linux 窗口记录和 DSP 打印。 | Check multi-page receipts and foreign currency amounts, prepare and verify expense drafts in a browser, and optionally record a Linux window or print via DSP. |
-| [uu-display-switch](uu-display-switch/SKILL.md) | 修复 UU 远程显示器标签已切换、画面仍留在原屏的问题，验证双向切换和重连。 | Diagnose stale monitor tabs in UU Remote and verify switching in both directions after reconnecting. |
+| [uu-display-switch](uu-display-switch/SKILL.md) | 分辨 UU 远程官方和开源入口，核验双屏切换、重连和手机输入法粘贴。 | Identify the UU Remote host, verify both monitors after reconnecting, and check mobile keyboard pastes. |
 | [zotero-bilingual-reader](zotero-bilingual-reader/SKILL.md) | 在桌面 Zotero 里排查划词翻译、配置逐页译文和中英目录。 | Troubleshoot selection translation and configure page translations and a bilingual outline in desktop Zotero. |
 
 ## 安装与调用 / Install and invoke
